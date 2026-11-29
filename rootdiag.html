@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rootdiag — Measured Baselines | Digital Basement Diagnostics</title>
+<meta name="description" content="rootdiag の実測ベースライン。Pixel 9 Pro XL（Android 17）で Verified Boot の3状態と、Magisk root化からモジュール積み増しまでの9段階を同一端末で計測した記録。">
+<style>
+  :root{
+    --cream:#fdf8ee; --cream2:#f7efdc; --ink:#3a3226; --muted:#7a6f5c;
+    --gold:#b98a2f; --gold-light:#e8cf8f; --card:#fffdf7; --line:#e5d9bd;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--cream); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.7; padding:0 16px 64px;}
+  .wrap{max-width:880px; margin:0 auto;}
+  .back{display:inline-block; margin-top:22px; font-size:13px; color:var(--gold); text-decoration:none; font-weight:600;}
+  .back:hover{opacity:.85;}
+  header{text-align:center; padding:28px 0 8px;}
+  header .kicker{letter-spacing:.35em; font-size:12px; color:var(--gold); text-transform:uppercase;}
+  header h1{font-size:34px; margin:10px 0 6px; font-weight:700;}
+  header h1 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:32px;}
+  header p{color:var(--muted); font-size:15px; max-width:680px; margin:0 auto;}
+  .rule{width:64px; height:3px; background:var(--gold-light); border-radius:2px; margin:26px auto;}
+  section{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 22px 18px;
+    box-shadow:0 2px 8px rgba(120,95,40,.06); margin-bottom:18px;}
+  section h2{font-size:20px; margin-bottom:8px;}
+  section h2 .accent{color:var(--gold);}
+  section h3{font-size:16px; color:var(--gold); margin:18px 0 6px;}
+  section p{font-size:14px;}
+  section p.en{color:var(--muted); font-size:13px; margin-top:4px;}
+  section ul{font-size:14px; padding-left:22px; margin-top:6px;}
+  section li{margin-bottom:4px;}
+  pre{background:var(--cream2); border:1px solid var(--line); border-radius:10px; padding:12px 16px;
+    font-size:13px; overflow-x:auto; margin-top:10px; line-height:1.6;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .tablewrap{overflow-x:auto; margin-top:10px;}
+  table{border-collapse:collapse; width:100%; font-size:13px; min-width:560px;}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--cream2); font-weight:700; white-space:nowrap;}
+  td.num{text-align:center; white-space:nowrap;}
+  .links{margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;}
+  .links a{display:inline-block; text-decoration:none; font-size:13px; padding:6px 14px;
+    border-radius:8px; border:1px solid var(--gold); color:var(--gold); font-weight:600;}
+  .links a.primary{background:var(--gold); color:#fff;}
+  .links a:hover{opacity:.85;}
+  .note{margin-top:34px; background:var(--cream2); border:1px solid var(--line); border-radius:12px; padding:18px 22px; font-size:14px;}
+  .note h3{font-size:15px; color:var(--gold); margin-bottom:6px;}
+  footer{text-align:center; margin-top:44px; color:var(--muted); font-size:13px;}
+  footer a{color:var(--gold); text-decoration:none; font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="index.html">← Diagnostics Tools トップへ</a>
+
+  <header>
+    <div class="kicker">Digital Basement — Flagship</div>
+    <h1><code>rootdiag</code></h1>
+    <p>root化したAndroid端末で「何が見えているか」を読み取り専用でチェックし、銀行アプリ／Walletが止まるときの原因切り分けに使う診断ツール。このページでは、同一端末で状態だけを変えて計測した実測ベースラインを紹介します。<br>
+    A read-only diagnostic tool for rooted Android. This page presents baselines measured on a single device, changing one condition at a time.</p>
+    <div class="rule"></div>
+  </header>
+
+  <section>
+    <h2>What it checks — <span class="accent">チェック項目</span></h2>
+    <p>各項目を「検出あり／なし／未確認／情報」のいずれかで表示し、最後にカテゴリ別の切り分けサマリを日本語で返します。root権限は不要で、外部への通信は一切しません。</p>
+    <div class="tablewrap">
+    <table>
+      <tr><th>#</th><th>項目</th><th>内容</th></tr>
+      <tr><td class="num">1</td><td>suバイナリ</td><td>主要な配置場所（/system/xbin/su など）とPATH上の su の有無</td></tr>
+      <tr><td class="num">2</td><td>ルート管理アプリ・関連ツール</td><td>Magisk / KernelSU / APatch 系の既知パッケージ、関連コマンド、/data/adb 配下などの痕跡</td></tr>
+      <tr><td class="num">3</td><td>主要プロパティ</td><td>ro.boot.verifiedbootstate、ro.boot.vbmeta.device_state、ro.boot.flash.locked、ro.debuggable、ro.build.tags など</td></tr>
+      <tr><td class="num">4</td><td>SELinux</td><td>getenforce の結果（Enforcing / Permissive）</td></tr>
+      <tr><td class="num">5</td><td>開発者向け設定</td><td>USBデバッグ（adb_enabled）、開発者オプションの有効・無効</td></tr>
+      <tr><td class="num">6</td><td>busybox / システム改変</td><td>busybox の有無（情報表示）、/system の rw マウントや overlay マウントの有無</td></tr>
+      <tr><td class="num">7</td><td>Play Integrity / SafetyNet</td><td>端末側では確定できないため、常に「未確認（サーバー側判定）」と表示</td></tr>
+    </table>
+    </div>
+    <h3>使い方</h3>
+    <p>POSIXシェルスクリプト1枚（<code>rootdiag.sh</code>）で動き、Termux または adb shell から実行します。</p>
+    <pre>sh rootdiag.sh            # 診断を実行
+sh rootdiag.sh --save     # 結果をテキストファイルにも保存</pre>
+    <p style="margin-top:10px;">APK版（パッケージ名 <code>com.dgtlchika.rootdiag</code>、Android 8.0以上）もあり、チェック内容はシェル版と同一構成です。パーミッションは一切要求せず、オフラインで動作します。Pixel 9 Pro XL（Android 17）で実機検証済みです。</p>
+    <div class="links">
+      <a class="primary" href="https://github.com/dgtlchika/rootdiag">GitHub Repository</a>
+      <a href="https://github.com/dgtlchika/rootdiag/releases">Releases</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Measured baseline 1 — <span class="accent">Verified Boot の3状態</span></h2>
+    <p>rootdiag v1.1.0 を使い、同一端末・同一ビルド（Pixel 9 Pro XL / Android 17、CP3A.261005.005）でブートローダーの状態だけを変えて計測した記録です（2026-11-29 実測）。</p>
+    <div class="tablewrap">
+    <table>
+      <tr><th>状態</th><th>props（verifiedbootstate / device_state / flash.locked）</th><th>証明書 Verified Boot</th><th>証明書 ロック状態</th><th>verifiedBootKey</th><th>APK版 検出あり</th></tr>
+      <tr><td>Magisk + props偽装モジュール等あり</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td>アンロック</td><td>全ゼロ</td><td class="num">5</td></tr>
+      <tr><td>純正ROM・ブートローダー unlock</td><td>orange / unlocked / 0</td><td>Unlocked</td><td>アンロック</td><td>全ゼロ</td><td class="num">5</td></tr>
+      <tr><td>純正ROM・ブートローダー lock（完全な純正）</td><td>green / locked / 1（本物）</td><td>Verified</td><td>ロック</td><td>実値あり（d05975cf…）</td><td class="num">0</td></tr>
+    </table>
+    </div>
+    <ul>
+      <li>props はモジュールで書き換えると純正とまったく同じ表示（green / locked）にできます。<strong>props だけを見て「ロックされている」と判断するのは危険</strong>です。</li>
+      <li>Key Attestation の証明書側は、今回の構成では偽装の影響を受けず、3状態とも実際のブート状態と一致しました。</li>
+      <li>証明書の Verified Boot が <code>Verified</code> で、かつ verifiedBootKey が全ゼロでない実値であることが、「本物の純正・ロック状態」の根拠になります。</li>
+      <li>vbmeta.digest は3状態とも同一でした。vbmeta 自体は最初から純正で、変わっていたのは「見せかけの値」のほうでした。</li>
+    </ul>
+    <div class="links">
+      <a href="https://github.com/dgtlchika/rootdiag/blob/main/docs/baseline-verified-boot.md">全文（GitHub）</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Measured baseline 2 — <span class="accent">root化とモジュールの積み増し（Stage C–K）</span></h2>
+    <p>Magisk root 化の直後からモジュールを1つずつ積み増し、各段階で計測した記録です（同じく 2026-11-29 実測）。「検出あり」は判定項目のうち痕跡として検出された数で、シェル版は全15項目、APK版は全17項目中の数です。</p>
+    <div class="tablewrap">
+    <table>
+      <tr><th>段階</th><th>追加したもの</th><th>props</th><th>証明書 Verified Boot</th><th>シェル版 検出あり</th><th>APK版 検出あり</th></tr>
+      <tr><td>Stage C</td><td>Magisk v31.1（モジュールなし）</td><td>orange / unlocked / 0</td><td>Unlocked</td><td class="num">7</td><td class="num">7</td></tr>
+      <tr><td>Stage D</td><td>+ Zygisk Next 1.5.0</td><td>orange / unlocked / 0</td><td>Unlocked</td><td class="num">7</td><td class="num">7</td></tr>
+      <tr><td>Stage E</td><td>+ Vector 2.2</td><td>orange / unlocked / 0</td><td>Unlocked</td><td class="num">7</td><td class="num">7</td></tr>
+      <tr><td>Stage F</td><td>+ HMA-OSS oss-173</td><td>orange / unlocked / 0</td><td>Unlocked</td><td class="num">7</td><td class="num">7</td></tr>
+      <tr><td>Stage G</td><td>+ Play Integrity Fork v18</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>Stage H</td><td>+ Tricky Store 1.4.1</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>Stage I</td><td>+ BCR 3.9</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>Stage J</td><td>+ BusyBox NDK 1.36.1</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>Stage K</td><td>+ Systemless Hosts（全モジュール構成）</td><td>green / locked / 1（偽装）</td><td>Unlocked</td><td class="num">4</td><td class="num">4</td></tr>
+    </table>
+    </div>
+    <p style="margin-top:10px;">参考：純正・unlock（Stage A）はシェル 5／APK 5、純正・lock（Stage B）はシェル 2（USBデバッグ起因のみ）／APK 0。vbmeta.digest は全段階で同一（2a968ced…ac2）でした。</p>
+    <ul>
+      <li><strong>数値を動かしたのは Play Integrity Fork だけ</strong>でした。ブート系 props 3項目が反転し、検出ありは 7 → 4 に減少。ただし Key Attestation は TEE 証明書由来のため props 偽装では変わらず、全段階で Unlocked のままでした。</li>
+      <li><strong>Zygisk Next・Vector・HMA-OSS は無変化</strong>。HMA はアプリ一覧の隠蔽が役割で、rootdiag はパッケージ列挙で判定しないため、無変化が正しい挙動です。</li>
+      <li><strong>Tricky Store も無変化</strong>。対象リストに無いアプリには証明書偽装をしない設計で、「入れたら全部隠れる」ものではありません。</li>
+      <li><strong>BCR・BusyBox・Systemless Hosts は検出面に影響なし</strong>。全モジュール構成（Stage K）の最終値はシェル 4／APK 4 で、初期化前に計測した同構成の値とも概ね整合し、再現性が取れました。</li>
+    </ul>
+    <div class="links">
+      <a href="https://github.com/dgtlchika/rootdiag/blob/main/docs/baseline-root-stages.md">全文（GitHub）</a>
+    </div>
+  </section>
+
+  <div class="note">
+    <h3>Honest notes — 正直な注意書き</h3>
+    <p>これは1機種・1ビルドでの実測です。端末や構成によって結果は変わります。また rootdiag は診断専用ツールです。検知の回避・隠蔽は行いません。この記録も「何が見えているか」を切り分けるためのものです。<br>
+    Measured on one device and one build; results vary by device and configuration. rootdiag is diagnostics-only and performs no detection evasion of any kind.</p>
+  </div>
+
+  <footer>
+    <p>Built by <a href="https://github.com/dgtlchika">dgtlchika — Digital Basement</a> on GitHub. All tools are open source (MIT).</p>
+  </footer>
+
+</div>
+</body>
+</html>
