@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Basement — Diagnostics</title>
+<meta name="description" content="Read-only, offline-first diagnostic tools for rooted Android, AI agents, networks, batteries and storage. 読み取り専用・オフライン志向の診断ツール群。">
+<style>
+  :root{
+    --cream:#fdf8ee; --cream2:#f7efdc; --ink:#3a3226; --muted:#7a6f5c;
+    --gold:#b98a2f; --gold-light:#e8cf8f; --card:#fffdf7; --line:#e5d9bd;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--cream); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.7; padding:0 16px 64px;}
+  .wrap{max-width:880px; margin:0 auto;}
+  header{text-align:center; padding:56px 0 8px;}
+  header .kicker{letter-spacing:.35em; font-size:12px; color:var(--gold); text-transform:uppercase;}
+  header h1{font-size:34px; margin:10px 0 6px; font-weight:700;}
+  header h1 .accent{color:var(--gold);}
+  header p{color:var(--muted); font-size:15px; max-width:640px; margin:0 auto;}
+  .rule{width:64px; height:3px; background:var(--gold-light); border-radius:2px; margin:26px auto;}
+  .principles{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:36px;}
+  .principles span{border:1px solid var(--gold-light); background:var(--cream2);
+    border-radius:999px; padding:5px 16px; font-size:13px; color:var(--ink);}
+  .grid{display:grid; grid-template-columns:1fr; gap:18px;}
+  @media (min-width:680px){ .grid{grid-template-columns:1fr 1fr;} .card.flagship{grid-column:1 / -1;} }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 22px 18px;
+    box-shadow:0 2px 8px rgba(120,95,40,.06);}
+  .card.flagship{border:2px solid var(--gold-light); background:linear-gradient(180deg,#fffdf7, #fdf6e3);}
+  .card .tag{display:inline-block; font-size:11px; letter-spacing:.15em; color:#fff;
+    background:var(--gold); border-radius:4px; padding:2px 8px; margin-bottom:8px; text-transform:uppercase;}
+  .card h2{font-size:21px; margin-bottom:4px;}
+  .card h2 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:20px;}
+  .card p{font-size:14px; color:var(--ink);}
+  .card p.en{color:var(--muted); font-size:13px; margin-top:4px;}
+  .card .links{margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;}
+  .card .links a{display:inline-block; text-decoration:none; font-size:13px; padding:6px 14px;
+    border-radius:8px; border:1px solid var(--gold); color:var(--gold); font-weight:600;}
+  .card .links a.primary{background:var(--gold); color:#fff;}
+  .card .links a:hover{opacity:.85;}
+  .note{margin-top:34px; background:var(--cream2); border:1px solid var(--line); border-radius:12px; padding:18px 22px; font-size:14px;}
+  .note h3{font-size:15px; color:var(--gold); margin-bottom:6px;}
+  footer{text-align:center; margin-top:44px; color:var(--muted); font-size:13px;}
+  footer a{color:var(--gold); text-decoration:none; font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Digital Basement</div>
+    <h1>Diagnostics <span class="accent">Tools</span></h1>
+    <p>読み取り専用・オフライン志向の診断ツール群。状態を「見る」ことに徹し、設定変更も外部送信も行いません。<br>
+    A small family of read-only, offline-first diagnostic tools. They observe and report — they never modify your system.</p>
+    <div class="rule"></div>
+  </header>
+
+  <div class="principles">
+    <span>Read-only — 読み取り専用</span>
+    <span>No network calls — 外部通信なし</span>
+    <span>No evasion — 検知回避は扱わない</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="card flagship">
+      <span class="tag">Flagship</span>
+      <h2><code>rootdiag</code></h2>
+      <p>root化したAndroid端末で、銀行アプリ／Walletが動く前提条件を7カテゴリで読み取りチェックする診断ツール（シェル版＋APK版）。</p>
+      <p class="en">Checks whether a rooted Android device meets the preconditions for banking apps and Wallet, across 7 categories. Shell and APK editions.</p>
+      <div class="links">
+        <a class="primary" href="https://github.com/dgtlchika/rootdiag">GitHub Repository</a>
+        <a href="https://github.com/dgtlchika/rootdiag/releases">Releases (v1.0.0)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><code>trace-leftover</code></h2>
+      <p>AIエージェント（Codex／Claude Code）のセッション記録に平文で残る秘密情報パターンを検出する、読み取り専用スキャナー。検出値はマスク表示のみ。</p>
+      <p class="en">A read-only scanner that finds secret-shaped patterns left in plaintext inside AI agent session records (Codex / Claude Code). Findings are shown masked only.</p>
+      <div class="links">
+        <a class="primary" href="https://github.com/dgtlchika/trace-leftover">GitHub Repository</a>
+        <a href="https://github.com/dgtlchika/trace-leftover/releases">Releases (v0.1.1)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><code>netdiag</code></h2>
+      <p>Wi-Fi／ネットワークの「つながらない」を、リンク→ゲートウェイ→DNS→外部到達の順に段階切り分けするCLI。</p>
+      <p class="en">A step-by-step Wi-Fi / network troubleshooter: link, gateway, DNS, then external reachability — one stage at a time.</p>
+      <div class="links">
+        <a class="primary" href="https://github.com/dgtlchika/netdiag">GitHub Repository</a>
+        <a href="https://github.com/dgtlchika/netdiag/releases">Releases (v0.1.0)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><code>battdiag</code></h2>
+      <p>adb経由でAndroidの電池・充電状態（残量・温度・電圧・health・電源種別）を読み取り、日本語の所見で返す診断CLI。</p>
+      <p class="en">Android battery and charging diagnostics via adb: level, temperature, voltage, health and power source, with plain-language findings.</p>
+      <div class="links">
+        <a class="primary" href="https://github.com/dgtlchika/battdiag">GitHub Repository</a>
+        <a href="https://github.com/dgtlchika/battdiag/releases">Releases (v0.1.0)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><code>storagediag</code></h2>
+      <p>「容量不足」の正体を探す読み取り専用診断。大きなフォルダ／ファイルと代表的なキャッシュ置き場を上位から表示する。削除機能はなし。</p>
+      <p class="en">Read-only storage diagnostics: finds the directories, files and cache locations eating your disk. It never deletes anything.</p>
+      <div class="links">
+        <a class="primary" href="https://github.com/dgtlchika/storagediag">GitHub Repository</a>
+        <a href="https://github.com/dgtlchika/storagediag/releases">Releases (v0.1.0)</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <h3>Principles — 設計原則</h3>
+    <p>すべてのツールに共通する原則です。診断は読み取り専用で行い、外部への通信は行いません。そして、検知を回避するための機能は扱いません。「動くかどうか」を正直に測って見せることが、このシリーズの役割です。<br>
+    Every tool here is read-only and makes no network calls. None of them help evade detection — they exist to measure honestly whether things work, and to show the result.</p>
+  </div>
+
+  <footer>
+    <p>Built by <a href="https://github.com/dgtlchika">dgtlchika — Digital Basement</a> on GitHub. All tools are open source (MIT).</p>
+  </footer>
+
+</div>
+</body>
+</html>
